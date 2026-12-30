@@ -1,0 +1,39 @@
+---
+import Atmosphere from './Atmosphere.astro';
+import Legend from './Legend.astro';
+import Icon from './Icon.astro';
+const scenes = [
+  'Turning across a large city intersection',
+  'Following a curved lane to the right',
+  'Approaching a junction'
+];
+const labels = ['BEV · +4 s', 'Ground truth', 'EnergyWAM'];
+---
+<section class="wrap" id="navsim" aria-labelledby="navsim-title">
+  <Atmosphere reverse wideTitle/>
+  <h2 id="navsim-title">Planning Potentials on NAVSIM</h2>
+  <p class="intro prose">Whereas the BEV indicates future vehicle positions, the obstacle potential captures how proximity to those vehicles varies across space.</p>
+  <div class="timeline">
+    <button type="button" class="play" data-playing="false" aria-label="Play NAVSIM forecasts">
+      <Icon name="play"/><Icon name="pause"/>
+    </button>
+    <span class="time">0.0 s</span>
+    <input aria-label="Clip time in seconds" type="range" min="0" max="4" step="0.5" value="0"/>
+    <span>4.0 s</span>
+  </div>
+  <div class="forecasts">
+    <div class="forecast headings" aria-hidden="true">
+      <span>Front camera + plan</span>
+      <div class="map-labels">{labels.map(label => <span>{label}</span>)}</div>
+    </div>
+    {scenes.map(scene =>
+      <figure class="forecast" aria-label={scene}>
+        <canvas width="768" height="432" role="img" aria-label={scene + ' with the projected prediction'}></canvas>
+        <canvas width="1320" height="432" role="img" aria-label="BEV at +4 s, ground truth, and EnergyWAM planning potential maps with ego vehicle and planned path."></canvas>
+        <figcaption class="map-labels">{labels.map(label => <span>{label}</span>)}</figcaption>
+      </figure>
+    )}
+  </div>
+  <p class="intro" role="status" hidden>Frame unavailable. Move the slider to retry.</p>
+  <Legend/>
+</section>

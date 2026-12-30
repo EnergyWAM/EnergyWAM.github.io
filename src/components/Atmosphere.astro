@@ -1,0 +1,86 @@
+---
+// Cross sections of the same two shapes at different offsets. Generate them
+// once at build time so scrolling never needs a canvas or a frame callback.
+interface Props {
+  reverse?: boolean;
+  wideTitle?: boolean;
+}
+const {reverse,wideTitle}=Astro.props;
+const flow=(i:number)=>`M${12+i*7} -24
+  C${280-i*6} 122 ${-98+i*14} 208 ${48+i*4} 410
+  S${-60+i*13} 675 ${196-i*8} 930`;
+const pool=(i:number)=>`M-32 ${28+i*9}
+  C${142+i*8} ${-65+i*14} ${398-i*16} ${92+i*4} ${201-i*11} ${171+i*5}
+  S${-63+i*16} 398 ${115-i*7} ${538+i*5}
+  S${132-i*13} 781 -38 ${784+i*7}`;
+const curves=reverse?[flow,pool]:[pool,flow];
+---
+<div class:list={['atmosphere',{reverse,wideTitle}]} aria-hidden="true" data-paused>
+  {curves.map(curve=>
+    <div class="margin">
+      <svg viewBox="0 0 330 900" preserveAspectRatio="none" fill="none">
+        <g>
+          <path class="lines" d={Array.from({length:19},(_,i)=>curve(i)).join(' ')}/>
+          <path class="track" d={curve(7)}/>
+          <path class="light" d={curve(7)} pathLength="100" stroke-dasharray=".12 1.4 .01 46.47 .02 51.98"/>
+        </g>
+      </svg>
+    </div>
+  )}
+</div>
+
+<style>
+  .atmosphere{
+    --gutter:max(5vw,50vw - 580px);
+    --reach:max(28vw,50vw - 270px);
+    --above:clamp(75px,7vw,110px);
+    position:absolute;
+    z-index:-1;
+    pointer-events:none;
+    width:100vw;
+    inset:calc(-1 * var(--above)) auto -70px 50%;
+    transform:translateX(-50%);
+    overflow:hidden;
+    mask-image:linear-gradient(transparent,#000 var(--above),#000 82%,transparent);
+  }
+  :global(.reading)>.atmosphere{--gutter:max(5vw,50vw - 425px)}
+  :global(#bibtex)>.atmosphere,:global(.hero)>.atmosphere{--reach:var(--gutter)}
+  :global(.hero)>.atmosphere{opacity:.72}
+  .wideTitle{--reach:max(17vw,50vw - 390px)}
+  .margin{
+    position:absolute;
+    inset:0 auto 0 0;
+    width:clamp(145px,28vw,720px);
+    background:
+      radial-gradient(ellipse 82% 30% at 0 17%,#d58a281c,transparent),
+      radial-gradient(ellipse 58% 28% at 0 67%,#ef952413,transparent);
+    mask-image:
+      linear-gradient(90deg,#000 calc(var(--gutter) * .22),transparent var(--gutter)),
+      radial-gradient(ellipse var(--reach) min(85px,4vw + 30px) at 0 var(--above),#000 12%,transparent);
+  }
+  .margin:last-child{left:auto;right:0;transform:scaleX(-1)}
+  svg{width:100%;height:100%;stroke:#e8a34b}
+  path{vector-effect:non-scaling-stroke}
+  .lines{stroke-width:.85;opacity:.29}
+  .track{stroke-width:1.25;opacity:.57}
+  .light{stroke:#ffd592;stroke-linecap:round;stroke-width:3.4;filter:drop-shadow(0 0 4px #ffab42)}
+  @media(prefers-reduced-motion:no-preference){
+    g{animation:tide 13s ease-in-out infinite alternate;transform-origin:left center}
+    .margin:last-child g{animation-delay:-8s;animation-duration:16s}
+    .reverse g{animation-direction:alternate-reverse}
+    .light{animation:drift 17s linear -4s infinite}
+    .margin:last-child .light{animation-direction:reverse;animation-delay:-12s}
+    [data-paused] :is(g,.light){animation-play-state:paused}
+  }
+  @keyframes tide{
+    from{transform:translate(-4%,-2%) scale(.94,1)}
+    to{transform:translate(3%,2%) scale(1.04,.96)}
+  }
+  @keyframes drift{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+  @media(max-width:700px){
+    .atmosphere,:global(.reading)>.atmosphere{--gutter:4vw}
+    .atmosphere{--reach:24vw}
+    .wideTitle{--reach:10vw}
+    .margin{opacity:.82}
+  }
+</style>

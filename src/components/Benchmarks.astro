@@ -1,0 +1,59 @@
+---
+import tables from '../data/tables.json';
+import Icon from './Icon.astro';
+
+const benchmarks = (['nav','hug'] as const).map(key => {
+  const table = tables[key];
+  const rows = table.groups.flatMap(group => group.rows);
+  const ours = rows.find(row => row[0] === 'EnergyWAM (Ours)')!;
+  const score = ours[table.scoreIndex];
+  const best = table.headers.map((_,i) => Math.max(...rows.map(row => Number(row[i])).filter(Number.isFinite)));
+  return {key, ...table, score, best, expanded:key==='nav'};
+});
+---
+<div class="metrics">
+  {benchmarks.map(({key,benchmark,metric,score,table,expanded}) =>
+    <button type="button" class="score" aria-expanded={String(expanded)} aria-controls={'table-'+key}
+      aria-label={benchmark+' '+metric+' '+score+', Table '+table}>
+      <strong>{score}</strong>
+      <span class="metric-info">
+        <span class="metric-name">{benchmark} <span>{metric} ↑</span><Icon name="chevron"/></span>
+        <span class="metric-note">{key==='nav'?'Single-stage · 12,146 scenarios':'Zero-shot · 436 scenarios'}</span>
+      </span>
+    </button>
+  )}
+</div>
+{benchmarks.map(({key,table,title,detail,headers,groups,best,expanded}) =>
+  <div id={'table-'+key} class="comparison" hidden={!expanded}>
+    <div class="table-heading">
+      <h3 id={'title-'+key}><span>Table {table}</span>{title}</h3>
+      <p>{detail} · Best in <b>bold</b></p>
+      <span class="scroll-hint">Scroll horizontally<Icon name="horizontal"/></span>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby={'title-'+key}>
+      <table aria-labelledby={'title-'+key}>
+        <thead>
+          {key==='hug' && <tr>
+            <th scope="col" rowspan="2">Method</th>
+            <th scope="colgroup" colspan="7"><span>All 436 Scenarios</span></th>
+            <th scope="colgroup" colspan="4"><span>HD by Difficulty</span></th>
+          </tr>}
+          <tr>{headers.slice(key==='hug'?1:0).map(text=><th scope="col">{text}</th>)}</tr>
+        </thead>
+        {groups.map(group=>
+          <tbody>
+            {group.label && <tr class="category"><th scope="rowgroup" colspan={headers.length}><span>{group.label}</span></th></tr>}
+            {group.rows.map(([method,...values])=>
+              <tr class:list={{ours:method==='EnergyWAM (Ours)'}}>
+                <th scope="row">{method}</th>
+                {values.map((value,i)=>
+                  <td>{Number(value)===best[i+1]?<b>{value}</b>:value}</td>
+                )}
+              </tr>
+            )}
+          </tbody>
+        )}
+      </table>
+    </div>
+  </div>
+)}

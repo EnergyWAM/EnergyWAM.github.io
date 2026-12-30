@@ -1,0 +1,58 @@
+---
+import Lettering from './Lettering.svg';
+
+interface Props { animated?: boolean }
+const {animated}=Astro.props;
+---
+<span class="wordmark">
+  <img class="well" src="/images/well-cel.webp" data-loop={animated?'/images/well-cel-loop.webp':undefined}
+    width="256" height="256" alt=""/>{animated ? (
+    <span class="lettering">EnergyWAM<Lettering aria-hidden="true" focusable="false"/></span>
+  ) : (
+    <><span class="initial">E<img src="/images/mark-light.svg?v=2" width="56" height="72" alt=""/></span>nergy<span class="wam">WAM</span></>
+  )}
+</span>
+
+<style>
+  .wordmark {
+    font-family:Manrope,Inter,Arial,sans-serif;
+    font-weight:800;
+    letter-spacing:-.045em;
+    white-space:nowrap;
+  }
+  .well {
+    display:inline-block;
+    width:1.28em;
+    height:1.28em;
+    margin-right:.14em;
+    vertical-align:-.24em;
+  }
+  /* The projected Manrope outlines share the original custom E and baseline.
+     Keep the name in the heading for selection, search and forced colors. */
+  .lettering {
+    position:relative;
+    display:inline-block;
+    overflow:hidden;
+    width:5.63em;
+    height:1.05em;
+    vertical-align:-.31em;
+    color:transparent;
+  }
+  .lettering :global(svg) {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  /* Align the custom E with the cap height while keeping the name selectable. */
+  .initial {
+    display:inline-block;
+    position:relative;
+    overflow:hidden;
+    width:.56em;
+    height:.72em;
+    height:1cap;
+    color:transparent;
+  }
+  .initial img {position:absolute;inset:0;width:100%;height:100%}
+  .wam {color:var(--gold);margin-left:.05em;letter-spacing:-.04em}
+  @media(forced-colors:active){
+    .lettering,.initial {display:inline;vertical-align:baseline;color:inherit}
+    .lettering :global(svg),.initial img {display:none}
+  }
+</style>

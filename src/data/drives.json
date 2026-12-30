@@ -1,0 +1,30 @@
+[
+  {
+    "name": "nuscenes",
+    "dataset": "nuScenes",
+    "scene": "0930",
+    "difficulty": "Extreme",
+    "completion": 100
+  },
+  {
+    "name": "pandaset",
+    "dataset": "PandaSet",
+    "scene": "021",
+    "difficulty": "Extreme",
+    "completion": 100
+  },
+  {
+    "name": "waymo",
+    "dataset": "Waymo",
+    "scene": "166085257829",
+    "difficulty": "Hard",
+    "completion": 100
+  },
+  {
+    "name": "kitti",
+    "dataset": "KITTI-360",
+    "scene": "0000_1126_1326",
+    "difficulty": "Hard",
+    "completion": 100
+  }
+]

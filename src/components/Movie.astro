@@ -1,0 +1,23 @@
+---
+import {videoAsset} from '../data/media';
+import Icon from './Icon.astro';
+interface Props {name:string;label:string;hero?:boolean}
+const {name,label,hero=false}=Astro.props;
+---
+<div class:list={['movie',{teaser:hero}]} data-movie={name} data-label={label}>
+  <video autoplay muted playsinline loop preload="none" width={hero?1492:1828} height={hero?450:252}
+    data-poster={hero?undefined:videoAsset(name+'.webp')} aria-label={hero?label:label+' · Front left, front, and front right cameras and scene BEV with predicted planning potentials, four-second ego plan, and other vehicles.'}></video>
+  {hero && <>
+    <span class="tag front">Front camera</span>
+    <span class="tag total">BEV + field</span>
+    <span class="tag lane">Lane</span>
+    <span class="tag obstacle">Obstacle</span>
+  </>}
+  {!hero && <div class="camera-labels" aria-hidden="true">
+    {['Front left','Front + field','Front right','BEV + field'].map(view=><span>{view}</span>)}
+  </div>}
+  <button type="button" class="play" aria-label={'Play '+name} data-playing="false">
+    <Icon name="play"/><Icon name="pause"/>
+  </button>
+  <span class="error" hidden>Video unavailable</span>
+</div>

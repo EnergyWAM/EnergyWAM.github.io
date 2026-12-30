@@ -1,0 +1,88 @@
+---
+// Each curve interpolates between the two boundaries of a ribbon.
+// Keep the highlights on the same paths as the field, even when it stretches.
+const ribbons = [
+  {
+    start: [-60,340, 60,380, 94,122, 240,150, 370,175, 414,315, 640,325],
+    end:   [-60,38, 58,40, 104,330, 265,356, 423,381, 436,172, 640,197],
+    trace: 10,
+  },
+  {
+    start: [930,326, 1200,350, 1254,71, 1418,106, 1530,130, 1570,225, 1660,207],
+    end:   [930,174, 1160,60, 1318,428, 1462,360, 1588,301, 1565,39, 1660,0],
+    trace: 6,
+  },
+];
+const lines = ribbons.map(({start,end,trace})=>{
+  const paths=Array.from({length:37},(_,i)=>{
+    const points=start.map((x,j)=>Math.round(x+(end[j]-x)*i/36));
+    return 'M'+points.slice(0,2).join(' ')+'C'+points.slice(2).join(' ');
+  });
+  return {paths,highlight:paths[trace]};
+});
+---
+<div class="field" aria-hidden="true">
+  <svg viewBox="0 0 1600 470" preserveAspectRatio="none" fill="none">
+    <defs>
+      <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="0" x2="1600">
+        <stop stop-color="#e89438" stop-opacity=".8"/>
+        <stop offset=".1" stop-color="#ffc578"/>
+        <stop offset=".24" stop-color="#cb7426" stop-opacity="0"/>
+        <stop offset=".76" stop-color="#cb7426" stop-opacity="0"/>
+        <stop offset=".9" stop-color="#ffc578"/>
+        <stop offset="1" stop-color="#e89438" stop-opacity=".8"/>
+      </linearGradient>
+    </defs>
+    {lines.map(({paths,highlight})=>
+      <g stroke="url(#amber)">
+        {paths.map((d,i)=><path d={d} opacity={.09+.26*(1-i/36)}/>)}
+        <path d={highlight} stroke-width="1.5" opacity=".7"/>
+        <path class="pulse" d={highlight} pathLength="100" stroke-width="3" stroke-linecap="round" stroke-dasharray=".35 5 0 94.65"/>
+      </g>
+    )}
+  </svg>
+</div>
+
+<style>
+  .field {
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 24% 54% at 6% 47%, #e9882424, transparent),
+      radial-gradient(ellipse 24% 53% at 94% 37%, #eb902724, transparent);
+    mask-image:linear-gradient(transparent, #000 16%, #000 77%, transparent);
+  }
+  svg {
+    width:100%;
+    height:100%;
+    mask-image:linear-gradient(90deg,#000 11%,transparent 21%,transparent 79%,#000 89%);
+  }
+  .pulse {stroke-dashoffset:-22;filter:drop-shadow(0 0 4px #ffa32b)}
+  g:last-child .pulse {stroke-dashoffset:-72}
+  @media (prefers-reduced-motion:no-preference) {
+    g {animation:swell 10s ease-in-out infinite alternate}
+    g:last-child {animation-duration:13s;animation-direction:alternate-reverse}
+    .pulse {animation:glide 11s linear -2.5s infinite}
+    g:last-child .pulse {animation-duration:13s;animation-delay:-4s;animation-direction:reverse}
+    .field[data-paused] :is(g,.pulse) {animation-play-state:paused}
+  }
+  @keyframes swell {
+    from {transform:translateY(-3%) scaleY(.98)}
+    to {transform:translateY(2%) scaleY(1.06)}
+  }
+  @keyframes glide {
+    from {stroke-dashoffset:0}
+    to {stroke-dashoffset:-100}
+  }
+  @media(max-width:940px){
+    .field {opacity:.85}
+    svg {mask-image:linear-gradient(90deg,#000 4%,transparent 14%,transparent 86%,#000 96%)}
+  }
+  @media(max-width:700px){
+    .field {height:47%;opacity:.74;mask-image:linear-gradient(transparent,#000 20%,#000 41%,transparent)}
+    svg {mask-image:linear-gradient(90deg,#000 2%,transparent 16%,transparent 84%,#000 98%)}
+  }
+</style>

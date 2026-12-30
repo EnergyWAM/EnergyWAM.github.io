@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="well-front" x1="35" y1="88" x2="72" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#268ae6"/>
+      <stop offset="42%" stop-color="#5cb2f2"/>
+      <stop offset="68%" stop-color="#ee6c56"/>
+      <stop offset="100%" stop-color="#e8423e"/>
+    </linearGradient>
+    <linearGradient id="well-back" x1="12" y1="48" x2="88" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1a5396"/>
+      <stop offset="55%" stop-color="#6b4b7a"/>
+      <stop offset="100%" stop-color="#9e2428"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="21" fill="#0c0d10"/>
+  <path d="M10 46Q57 44 88 24" stroke-width="8" stroke-linecap="round" fill="none" stroke="url(#well-back)"/>
+  <circle cx="52" cy="26" r="14" fill="#fff1c9" stroke="#0c0d10" stroke-width="4"/>
+  <path d="M10 46C36 79 60 30 90 30C70 38 50 104 10 46ZM20 69C45 92 68 52 82 52C57 90 44 98 20 69Z" fill="url(#well-front)"/>
+</svg>

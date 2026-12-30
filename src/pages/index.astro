@@ -1,0 +1,158 @@
+---
+import {paper,citation} from '../data/paper';
+import Benchmarks from '../components/Benchmarks.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Atmosphere from '../components/Atmosphere.astro';
+import Field from '../components/Field.astro';
+import Legend from '../components/Legend.astro';
+import Icon from '../components/Icon.astro';
+import Forecasts from '../components/Forecasts.astro';
+import Movie from '../components/Movie.astro';
+import '../styles/site.css';
+import {teaserScenes,videoAsset} from '../data/media';
+import videos from '../data/drives.json';
+const {links,description}=paper;
+const title=paper.title.split(': ')[1];
+const citationItems=citation.split('\n').map((line,i,arr)=>({
+  line,
+  field:line.startsWith('  '),
+  sep:i<arr.length-1?'\n':''
+}));
+const socialImage=new URL('images/social.png',Astro.site).href;
+const socialAlt='EnergyWAM driving in simulation with its predicted planning potentials.';
+const structuredData={
+  '@context':'https://schema.org',
+  '@type':'ScholarlyArticle',
+  headline:paper.title,
+  name:paper.title,
+  description,
+  url:Astro.site?.href,
+  image:socialImage,
+  author:paper.authors.map(a=>({
+    '@type':'Person',
+    name:a.name,
+    affiliation:{'@type':'Organization',name:paper.affiliations[a.institution-1]}
+  })),
+  keywords:['Autonomous driving','Energy fields','Joint-embedding predictive architecture','Motion planning','World action models']
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="preload" as="image" href={videoAsset('energy.webp')} media="(min-width: 701px)" fetchpriority="high"/>
+  <link rel="preload" as="image" href={videoAsset('portrait.webp')} media="(max-width: 700px)" fetchpriority="high"/>
+  <title>{paper.title}</title>
+  <meta name="description" content={description}/>
+  <meta name="theme-color" content="#0c0d10"/>
+  <meta property="og:title" content={paper.title}/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content={Astro.site}/>
+  <meta property="og:site_name" content="EnergyWAM"/>
+  <meta property="og:description" content={description}/>
+  <meta property="og:image" content={socialImage}/>
+  <meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content={socialAlt}/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content={paper.title}/>
+  <meta name="twitter:description" content={description}/>
+  <meta name="twitter:image" content={socialImage}/>
+  <meta name="twitter:image:alt" content={socialAlt}/>
+  <link rel="canonical" href={Astro.site}/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5"/>
+  <link rel="apple-touch-icon" href="/images/avatar.png?v=5"/>
+  {['manrope','source-serif-4','inter'].map(name=>
+    <link rel="preload" as="font" type="font/woff2" href={`/fonts/${name}.woff2`} crossorigin/>
+  )}
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+</head>
+<body>
+  <header id="top">
+    <Field/>
+    <div class="wrap heading">
+      <h1><Wordmark animated/></h1>
+      <p class="title">{title}</p>
+      <div class="authors">{paper.authors.map(a=><span>{a.name}<sup>{a.institution}{a.corresponding?'*':''}</sup></span>)}</div>
+      <div class="affiliations">{paper.affiliations.map((name,i)=><span><sup>{i+1}</sup>{name}</span>)}<span>* Corresponding author</span></div>
+      <nav aria-label="Paper resources">
+        {links.arXiv ? <a href={links.arXiv} target="_blank" rel="noopener"><Icon name="paper"/>arXiv</a> :
+          <span class="pending" aria-label="arXiv coming soon"><Icon name="paper"/>arXiv <small>Coming soon</small></span>}
+        <a class="code" href={links.Code||'https://github.com/EnergyWAM'} target="_blank" rel="noopener" title={links.Code?'Project source code':'EnergyWAM on GitHub · Code coming soon'}><Icon name="github"/>Code</a>
+        {links.Models && <a href={links.Models} target="_blank" rel="noopener"><Icon name="models"/>Models</a>}
+        <a href="#videos"><Icon name="videos"/>Videos</a>
+        <a href="#bibtex"><Icon name="cite"/>BibTeX</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <figure class="hero wrap">
+      <Atmosphere reverse/>
+      <Movie name="energy" label="Three HUGSIM Extreme scenes with planning potentials on the front camera and bird’s-eye view. Gold shows the ego vehicle and its four-second plan, and blue marks other vehicles." hero/>
+      <figcaption class="teaser-caption">
+        <span><strong>HUGSIM</strong> · <em>Extreme</em></span>
+        <ol class="teaser-scenes" aria-label="Scenes in playback order">
+          {teaserScenes.map(({name,start},index)=>
+            <li data-start={start} aria-current={index===0?'step':undefined}><button type="button" aria-label={'Jump to '+name}>{name}</button></li>
+          )}
+        </ol>
+        <Legend/>
+      </figcaption>
+    </figure>
+
+    <section class="reading" id="abstract">
+      <Atmosphere/>
+      <h2>Abstract</h2>
+      <p class="prose">{paper.abstract}</p>
+    </section>
+
+    <section class="wrap" id="method">
+      <Atmosphere reverse/>
+      <h2>Method</h2>
+      <p class="intro overview prose">{paper.method}</p>
+      <button type="button" class="framework" aria-label="Enlarge the EnergyWAM architecture diagram" aria-haspopup="dialog">
+        <img src="/figures/framework.svg?v=2" alt="EnergyWAM architecture and training stages." loading="lazy" decoding="async" width="1600" height="824"/>
+        <span><Icon name="expand"/></span>
+      </button>
+    </section>
+
+    <section class="wrap" id="results">
+      <Atmosphere/>
+      <h2>Results</h2>
+      <Benchmarks/>
+    </section>
+
+    <Forecasts/>
+
+    <section id="videos" class="wrap">
+      <Atmosphere wideTitle/>
+      <h2>Zero-Shot <span class="nowrap">Closed-Loop</span> Driving</h2>
+      <p class="intro drive-caption">HUGSIM · Selected episodes · 4 Hz</p>
+      <Legend/>
+      <div class="gallery">
+        {videos.map(({name,dataset,scene,difficulty,completion})=>
+          <figure class="drive">
+            <figcaption><strong>{dataset}</strong><span>{scene}</span><em>{difficulty}</em><span class="completion">Route completion {completion}%</span></figcaption>
+            <Movie name={name} label={dataset+' '+scene+' · '+difficulty}/>
+          </figure>
+        )}
+      </div>
+    </section>
+
+    <section id="bibtex" class="reading">
+      <Atmosphere reverse/>
+      <div class="cite"><h2>BibTeX</h2><button type="button" id="copy"><Icon name="copy"/><span aria-live="polite">Copy</span></button></div>
+      <pre><code>{citationItems.map(({line,field,sep})=><><span class:list={['bib-line',{field}]}>{line}</span>{sep}</>)}</code></pre>
+    </section>
+  </main>
+  <footer class="reading"><a href="#top"><Wordmark/></a><a href="#top">Back to top ↑</a></footer>
+  <dialog aria-label="EnergyWAM architecture">
+    <div><button type="button" aria-label="Close diagram">×</button></div>
+    <div class="zoom"><img src="/figures/framework.svg?v=2" loading="lazy" width="1600" height="824" alt="Enlarged EnergyWAM architecture diagram"/></div>
+  </dialog>
+  <script>
+    import {init} from '../scripts/main';
+    init();
+  </script>
+</body>
+</html>
