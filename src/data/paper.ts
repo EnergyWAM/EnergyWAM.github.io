@@ -23,6 +23,7 @@ export const paper: PaperInfo = {
     {name:'Jiatong Du',institution:1},
     {name:'Xiao Chen',institution:1},
     {name:'Hui Sun',institution:2},
+    {name:'Qian Zhang',institution:2},
     {name:'Yanjun Huang',institution:1,corresponding:true}
   ],
   affiliations:['Tongji University','Horizon Robotics'],
